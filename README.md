@@ -1,3 +1,4 @@
+
 ## This branch — RP2040 v3 USB-C with a patched firmware
 
 This branch targets the **RP2040 v3 USB-C hardware** at commit `f902b1c`
@@ -19,7 +20,7 @@ Hardware is CERN-OHL-P-2.0 per the top-level LICENSE. Firmware under
 `firmware/` is MIT per SCD31's original license.
 
 ---
-# SCD31's Hair Electrolysis Machine with USB-C
+# Liu Ultra
 
 ## DIY electrolysis carries risk of permanent scarring if done improperly. If something goes wrong, only you are responsible.
 
@@ -27,7 +28,7 @@ Guide on how to order, assemble and use: https://imzoe.me/projects/electrolysis/
 
 If you're unfamiliar with the original project, please read about it here: https://www.scd31.com/posts/diy-hair-electrolysis-machine/
 
-<img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/8bc5b822-48f8-4606-83c2-8a905726606c" />
+<img width="1192" height="438" alt="f178a2e0-5099-47f2-a94b-a7b65c1eceb7" src="https://github.com/user-attachments/assets/fd35109a-eed9-442a-a5a2-11ca2f4a79a4" />
 
 
 ---

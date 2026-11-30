@@ -1,3 +1,24 @@
+## This branch — RP2040 v3 USB-C with a patched firmware
+
+This branch targets the **RP2040 v3 USB-C hardware** at commit `f902b1c`
+of this repository — the last revision before Zoe pivoted the main
+project to the STM32G0 single-sided v4 design. If you have a v4 board,
+use her `main` branch instead; this branch is for people (like me) who
+ordered a v3 board and want to make the best of it.
+
+The firmware in `firmware/` is based on SCD31's original Rust/embassy
+firmware (https://gitlab.scd31.com/sophie/hair-electrolysis-machine-software,
+MIT), with substantial safety and usability patches summarized in
+`FIRMWARE-CHANGES.md`. Credit:
+
+- Hardware: n3tcat / SCD31 (original), zoemaestra (USB-C fork)
+- Firmware base: SCD31
+- Patches on this branch: ez-set
+
+Hardware is CERN-OHL-S-2.0 per the top-level LICENSE. Firmware under
+`firmware/` is MIT per SCD31's original license.
+
+---
 # SCD31's Hair Electrolysis Machine with USB-C
 
 ## DIY electrolysis carries risk of permanent scarring if done improperly. If something goes wrong, only you are responsible.

@@ -1,0 +1,11 @@
+pub mod boot;
+pub mod dialog;
+pub mod menu;
+pub mod presets;
+pub mod run_view;
+pub mod screensaver;
+pub mod self_test_results;
+pub mod settings;
+pub mod sparkline;
+pub mod stats_view;
+pub mod summary;

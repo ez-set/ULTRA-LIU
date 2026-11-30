@@ -1,0 +1,62 @@
+[package]
+edition = "2024"
+name = "hair-electrolysis-machine-software"
+version = "0.1.0"
+authors = ["n3tcat <webmaster@scd31.com>"]
+license = "MIT"
+#rust-version = "stable"
+
+[dependencies]
+embassy-embedded-hal = { version = "0.5.0", features = ["defmt"] }
+embassy-sync = { version = "0.7.2", features = ["defmt"] }
+embassy-executor = { version = "0.9.1", features = ["arch-cortex-m", "executor-thread", "executor-interrupt", "defmt"] }
+embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime"] }
+embassy-rp = { version = "0.9.0", features = ["defmt", "unstable-pac", "time-driver", "critical-section-impl", "rp2040"] }
+embassy-futures = { version = "0.1.2" }
+embassy-usb = { version = "0.5.1", features = ["defmt"] }
+usbd-hid = "0.9.0"
+
+defmt = "1.0"
+defmt-rtt = "1.1"
+fixed = "1.29.0"
+fixed-macro = "1.2"
+
+cortex-m = { version = "0.7.7", features = ["inline-asm"] }
+cortex-m-rt = "0.7.5"
+# panic-probe removed — replaced by the custom panic handler in
+# src/panic.rs which disables the charge pump PWM slice and triggers
+# a watchdog reset before halting. panic-probe would leave output live.
+critical-section = "1.2"
+futures = { version = "0.3.31", default-features = false, features = ["async-await", "cfg-target-has-atomic", "unstable"] }
+heapless = "0.9"
+
+
+embedded-hal-1 = { package = "embedded-hal", version = "=1.0.0" }
+embedded-hal-async = "1.0.0"
+embedded-hal-bus = { version = "0.3.0", features = ["async"] }
+embedded-io-async = { version = "0.7.0", features = ["defmt"] }
+static_cell = "2"
+portable-atomic = { version = "1.13", features = ["critical-section"] }
+log = "0.4"
+pio-proc = "0.3"
+pio = "0.3.0"
+rand = { version = "0.9.2", default-features = false }
+ssd1306 = { version = "0.10.0", features = ["async"] }
+embedded-text = "0.7.3"
+embedded-graphics = "0.8.2"
+arrayvec = { version = "0.7.6", default-features = false }
+embedded-icon = { version = "0.0.1", features = ["18px", "iconoir"] }
+num-traits = { version = "0.2.19", default-features = false }
+ekv = { git = "https://github.com/embassy-rs/ekv", rev = "86bb3ea4b3f4c78238e4460bd1c15f25f9035660" } # last commit on embassy-sync 0.7; HEAD moved to 0.8 which conflicts with embassy-rp 0.9's 0.7.2
+embedded-storage = "0.3.1"
+micromath = "2.1.0"
+
+[profile.release]
+debug = 2
+
+# Below configs are here to mute the rust-analyzer error.
+# "Can't find crate for 'test'" as this is a no_std project
+[[bin]]
+name = "hair-electrolysis-machine-software"
+test = false
+bench = false

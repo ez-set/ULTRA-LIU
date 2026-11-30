@@ -3,6 +3,30 @@
 Based on Zoe's USB-C fork of n3tcat/scd31's DIY hair electrolysis machine.
 All changes are firmware-only — no hardware modifications required.
 
+## Rev 3: LIU UI, presets, build fixes (Nov 2026)
+
+- **Boot splash** (`src/gui/boot.rs`, `src/app.rs`): "LIU" stretched to the
+  height of a 96x47 axe graphic. The axe starts as one image and dissolves
+  into a second over 16 steps (about 2 s in total). Both are 1-bit bitmaps
+  in `boot.rs`.
+- **Top bar**: the battery icon is gone. The top-right shows battery percent
+  and, below it, the active preset's full name.
+- **Presets** (`src/stats.rs`): 10 slots instead of 3: Lip, Chin, Custom 1,
+  Arm, Hand, Leg, Underarm, Fine, Coarse, Custom 2. Custom 1 keeps slot 2, so
+  values saved by older firmware stay in place. The flash key uses one digit,
+  so 10 is the maximum. Starting values for the new slots are conservative
+  (at or below Lip) and meant to be tuned.
+- **Scrolling** (`src/gui/menu.rs`, `src/gui/presets.rs`): the main menu and
+  preset list scroll with a scroll bar.
+- **Text fixes**: self-test results use two lines per test so the battery
+  readout no longer overlaps; small spacing changes in the run, summary and
+  stats views. The About dialog reads "Liu Ver 1.0 2026".
+- **Build fixes**: removed a duplicate `stats` import in `src/main.rs`, and
+  switched the counters that use `fetch_add`/`swap` (`src/stats.rs`,
+  `src/main.rs`, `src/output_handler.rs`) to `portable_atomic`, because the
+  RP2040 (Cortex-M0+) has no hardware read-modify-write atomics. Without
+  these the firmware does not compile for `thumbv6m-none-eabi`.
+
 ## Rev 2 additions (Nov 2026)
 
 Three further improvements on top of the rev-1 patches:

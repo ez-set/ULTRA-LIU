@@ -1,5 +1,7 @@
 use core::fmt::Write;
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::Ordering;
+
+use portable_atomic::AtomicU32;
 
 use arrayvec::ArrayString;
 use embassy_futures::select::{Either3, select3};

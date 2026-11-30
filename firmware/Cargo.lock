@@ -438,7 +438,7 @@ checksum = "48c757948c5ede0e46177b7add2e67155f70e33c07fea8284df6576da70b3719"
 [[package]]
 name = "ekv"
 version = "1.0.0"
-source = "git+https://github.com/embassy-rs/ekv#86bb3ea4b3f4c78238e4460bd1c15f25f9035660"
+source = "git+https://github.com/embassy-rs/ekv?rev=86bb3ea4b3f4c78238e4460bd1c15f25f9035660#86bb3ea4b3f4c78238e4460bd1c15f25f9035660"
 dependencies = [
  "embassy-sync",
  "heapless 0.8.0",
@@ -1023,6 +1023,7 @@ dependencies = [
  "arrayvec",
  "cortex-m",
  "cortex-m-rt",
+ "critical-section",
  "defmt",
  "defmt-rtt",
  "ekv",
@@ -1048,7 +1049,6 @@ dependencies = [
  "log",
  "micromath",
  "num-traits",
- "panic-probe",
  "pio",
  "pio-proc",
  "portable-atomic",
@@ -1342,16 +1342,6 @@ name = "once_cell"
 version = "1.21.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
-
-[[package]]
-name = "panic-probe"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd402d00b0fb94c5aee000029204a46884b1262e0c443f166d86d2c0747e1a1a"
-dependencies = [
- "cortex-m",
- "defmt",
-]
 
 [[package]]
 name = "parking_lot"

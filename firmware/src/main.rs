@@ -16,7 +16,9 @@ mod pwm_helpers;
 mod settings;
 mod stats;
 
-use core::sync::atomic::{AtomicI32, Ordering};
+use core::sync::atomic::Ordering;
+
+use portable_atomic::AtomicI32;
 
 use crate::{
     app::App,
@@ -27,7 +29,6 @@ use crate::{
     output_handler::{OutputHandler, WATCHDOG_HEARTBEAT},
     panic::kill_charge_pump,
     settings::{SAVE_SETTINGS_CHANNEL, SettingsStore},
-    stats,
 };
 use embassy_embedded_hal::shared_bus::asynch::i2c::I2cDevice;
 use embassy_executor::{Executor, Spawner};

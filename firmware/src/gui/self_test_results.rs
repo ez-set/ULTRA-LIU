@@ -74,9 +74,9 @@ impl SelfTestResults {
         let mut s = ArrayString::<128>::new();
         write!(
             &mut s,
-            "[{}] Max V   {:02.2} > {:02.2}\n\
-             [{}] Max delta {:.2} < {:.2}\n\
-             [{}] Leakage   {:.2} < {:.2}",
+            "[{}] Max V\n    {:02.2} > {:02.2}\n\
+             [{}] Max delta\n    {:.2} < {:.2}\n\
+             [{}] Leakage\n    {:.2} < {:.2}",
             // unloaded V
             if self.measured_charge_pump_volts > THRESHOLD_CHARGE_PUMP_VOLTS {
                 "P"

@@ -81,7 +81,7 @@ impl RunView {
 
         let _ = TextBox::with_textbox_style(
             s.as_str(),
-            Rectangle::new(Point::new(0, 14), Size::new(128, 0)),
+            Rectangle::new(Point::new(0, 16), Size::new(128, 0)),
             character_style,
             textbox_style,
         )

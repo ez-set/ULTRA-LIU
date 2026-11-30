@@ -6,17 +6,15 @@ use embassy_rp::{
     i2c::{Async, I2c},
     peripherals::{I2C0, PIN_8},
 };
-use embassy_time::{Duration, Instant};
+use embassy_time::{Duration, Instant, Timer};
 use embedded_graphics::{
     Drawable,
-    image::Image,
     mono_font::{MonoTextStyle, ascii::FONT_5X7, ascii::FONT_8X13},
     pixelcolor::BinaryColor,
     prelude::{DrawTarget, Point, Size},
     primitives::Rectangle,
     text::Text,
 };
-use embedded_icon::{NewIcon, icons::iconoir::size18px};
 use embedded_text::{
     TextBox,
     alignment::HorizontalAlignment,
@@ -84,10 +82,19 @@ impl<'a> App<'a> {
             defmt::error!("display init failed; continuing best-effort");
         }
 
-        // Boot splash
+        // Boot splash: start on the first axe image, hold briefly, then dissolve
+        // into the final one. The watchdog and other tasks keep running while
+        // this awaits.
         display.clear_buffer();
-        boot_splash::render_splash(&mut display);
+        boot_splash::render_splash_step(&mut display, 0);
         let _ = display.flush().await;
+        Timer::after_millis(400).await;
+        for step in 1..=boot_splash::DISSOLVE_STEPS {
+            display.clear_buffer();
+            boot_splash::render_splash_step(&mut display, step);
+            let _ = display.flush().await;
+            Timer::after_millis(40).await;
+        }
 
         Self {
             battery_voltage: 0.0,
@@ -113,7 +120,8 @@ impl<'a> App<'a> {
     }
 
     pub async fn tick_render(&mut self) {
-        // Boot splash: keep it visible for ~800ms then swap to main menu.
+        // Boot splash: the finished image stays up for ~800ms (measured from the end
+        // of the dissolve), then it swaps to the main menu.
         if let Some(t) = self.boot_shown_at {
             if t.elapsed().as_millis() < 800 {
                 return;
@@ -181,7 +189,7 @@ impl<'a> App<'a> {
             )
             .draw(&mut self.display);
 
-            self.draw_battery_icon().await;
+            self.refresh_battery_voltage();
             self.draw_battery_percent();
         } else {
             // Screensaver ticks its own animation and draws.
@@ -310,27 +318,9 @@ impl<'a> App<'a> {
         }
     }
 
-    async fn draw_battery_icon(&mut self) {
-        let point = Point::new(104, 0);
+    fn refresh_battery_voltage(&mut self) {
         if let Some(new_bat_val) = OutputHandler::battery_voltage() {
             self.battery_voltage = new_bat_val;
-        }
-        let bat = self.battery_voltage;
-
-        // We can't peek USB state without holding a pin. The output_handler
-        // does. As a proxy: if voltage is above 4.15 V we're probably charging.
-        if bat > 4.15 {
-            let _ = Image::with_center(&size18px::BatteryCharging::new(BinaryColor::On), point)
-                .draw(&mut self.display);
-        } else if bat > 3.8 {
-            let _ = Image::with_center(&size18px::BatteryFull::new(BinaryColor::On), point)
-                .draw(&mut self.display);
-        } else if bat > 3.6 {
-            let _ = Image::with_center(&size18px::Battery50::new(BinaryColor::On), point)
-                .draw(&mut self.display);
-        } else {
-            let _ = Image::with_center(&size18px::BatteryEmpty::new(BinaryColor::On), point)
-                .draw(&mut self.display);
         }
     }
 
@@ -343,15 +333,19 @@ impl<'a> App<'a> {
         let mut s = ArrayString::<8>::new();
         let _ = write!(&mut s, "{:3.0}%", pct);
         let style = MonoTextStyle::new(&FONT_5X7, BinaryColor::On);
-        let _ = Text::new(s.as_str(), Point::new(96, 22), style).draw(&mut self.display);
+        // Top-right corner, right-aligned: "{:3.0}%" is always 4 glyphs x 5 px = 20 px.
+        let _ = Text::new(s.as_str(), Point::new(108, 5), style).draw(&mut self.display);
 
         // Also show which preset is active in tiny text under it.
         let idx = (ACTIVE_PRESET.load(Ordering::Relaxed) as usize) % PRESET_COUNT;
         let mut ps = ArrayString::<12>::new();
         let name = PRESET_NAMES[idx];
-        let short = if name.len() > 5 { &name[..5] } else { name };
+        let short = if name.len() > 8 { &name[..8] } else { name };
         let _ = write!(&mut ps, "{}", short);
-        let _ = Text::new(ps.as_str(), Point::new(96, 30), style).draw(&mut self.display);
+        // Right-aligned under the percent: up to 8 glyphs x 5 px = 40 px, so it
+        // starts at x = 88, clear of the title (the longest ends at x = 72).
+        let x = 128 - 5 * ps.len() as i32;
+        let _ = Text::new(ps.as_str(), Point::new(x, 13), style).draw(&mut self.display);
     }
 }
 
@@ -391,7 +385,7 @@ impl View {
 
     fn about() -> Self {
         Self::About(Dialog::new(
-            "n3tcat's DIY hair electrolysis machine\nhttps://www.scd31.com\nnever stop meowing!! :3 :3",
+            "Liu Ver 1.0 2026",
         ))
     }
 

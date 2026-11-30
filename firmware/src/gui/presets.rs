@@ -21,14 +21,23 @@ use crate::{
 
 /// Encoder-scrollable list of the presets. Click activates the highlighted
 /// preset and returns true (view should pop back to main menu).
+/// Each preset takes two text lines (10 px each), so two fit below the title.
+const VISIBLE: usize = 2;
+const ROW_HEIGHT: i32 = 20;
+const FIRST_ROW_Y: i32 = 16;
+
 pub struct PresetPicker {
     selected: usize,
+    /// Index of the first preset shown.
+    top: usize,
 }
 
 impl PresetPicker {
     pub fn new() -> Self {
+        let selected = (ACTIVE_PRESET.load(Ordering::Relaxed) as usize) % PRESET_COUNT;
         Self {
-            selected: (ACTIVE_PRESET.load(Ordering::Relaxed) as usize) % PRESET_COUNT,
+            selected,
+            top: if selected >= VISIBLE { selected + 1 - VISIBLE } else { 0 },
         }
     }
 
@@ -38,6 +47,13 @@ impl PresetPicker {
         let s = self.selected as i32;
         d = (s + count + d) % count;
         self.selected = d as usize;
+
+        // Keep the selected row inside the visible window.
+        if self.selected < self.top {
+            self.top = self.selected;
+        } else if self.selected >= self.top + VISIBLE {
+            self.top = self.selected + 1 - VISIBLE;
+        }
     }
 
     /// Returns true if the picker should be dismissed after this click.
@@ -59,8 +75,8 @@ impl PresetPicker {
             .alignment(HorizontalAlignment::Left)
             .build();
 
-        for i in 0..PRESET_COUNT {
-            let top_left = Point::new(0, 16 + i as i32 * 16);
+        for i in self.top..(self.top + VISIBLE).min(PRESET_COUNT) {
+            let top_left = Point::new(0, FIRST_ROW_Y + (i - self.top) as i32 * ROW_HEIGHT);
             let slot = &PRESETS[i];
             let mut text = ArrayString::<48>::new();
             let _ = write!(
@@ -75,7 +91,7 @@ impl PresetPicker {
 
             let selected = i == self.selected;
             if selected {
-                let _ = Rectangle::new(top_left, Size::new(128, 16))
+                let _ = Rectangle::new(top_left, Size::new(124, ROW_HEIGHT as u32))
                     .into_styled(embedded_graphics::primitives::PrimitiveStyle::with_fill(
                         BinaryColor::On,
                     ))
@@ -84,11 +100,25 @@ impl PresetPicker {
 
             let _ = TextBox::with_textbox_style(
                 text.as_str(),
-                Rectangle::new(top_left, Size::new(128, 0)),
+                Rectangle::new(top_left, Size::new(124, 0)),
                 if selected { style_off } else { style_on },
                 tb_style,
             )
             .draw(display);
+        }
+
+        // Scroll bar on the right edge: 1 px track, 3 px wide thumb.
+        if PRESET_COUNT > VISIBLE {
+            let track_h = VISIBLE as i32 * ROW_HEIGHT;
+            let thumb_h = (track_h * VISIBLE as i32 / PRESET_COUNT as i32).max(4);
+            let max_top = (PRESET_COUNT - VISIBLE) as i32;
+            let thumb_y = FIRST_ROW_Y + (track_h - thumb_h) * self.top as i32 / max_top;
+            let _ = Rectangle::new(Point::new(127, FIRST_ROW_Y), Size::new(1, track_h as u32))
+                .into_styled(embedded_graphics::primitives::PrimitiveStyle::with_fill(BinaryColor::On))
+                .draw(display);
+            let _ = Rectangle::new(Point::new(125, thumb_y), Size::new(3, thumb_h as u32))
+                .into_styled(embedded_graphics::primitives::PrimitiveStyle::with_fill(BinaryColor::On))
+                .draw(display);
         }
     }
 }

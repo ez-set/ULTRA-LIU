@@ -49,7 +49,7 @@ impl StatsView {
         let textbox_style = TextBoxStyleBuilder::new()
             .height_mode(HeightMode::FitToText)
             .alignment(HorizontalAlignment::Left)
-            .paragraph_spacing(3)
+            .paragraph_spacing(2)
             .build();
 
         let _ = TextBox::with_textbox_style(

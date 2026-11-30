@@ -15,7 +15,7 @@ MIT), with substantial safety and usability patches summarized in
 - Firmware base: SCD31
 - Patches on this branch: ez-set
 
-Hardware is CERN-OHL-S-2.0 per the top-level LICENSE. Firmware under
+Hardware is CERN-OHL-P-2.0 per the top-level LICENSE. Firmware under
 `firmware/` is MIT per SCD31's original license.
 
 ---

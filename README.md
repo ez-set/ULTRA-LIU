@@ -28,7 +28,7 @@ Guide on how to order, assemble and use: https://imzoe.me/projects/electrolysis/
 
 If you're unfamiliar with the original project, please read about it here: https://www.scd31.com/posts/diy-hair-electrolysis-machine/
 
-<img width="1192" height="438" alt="f178a2e0-5099-47f2-a94b-a7b65c1eceb7" src="https://github.com/user-attachments/assets/fd35109a-eed9-442a-a5a2-11ca2f4a79a4" />
+<img width="1192" height="438" alt="f178a2e0-5099-47f2-a94b-a7b65c1eceb7" src="https://github.com/user-attachments/assets/4d60e0a6-2c30-418f-b6ce-54673798b833" />
 
 
 ---
